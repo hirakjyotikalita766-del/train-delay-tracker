@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Train Delay Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="#dashboard" class="navbar__brand" data-nav="dashboard">
+        <span class="navbar__logo" aria-hidden="true">&#128646;</span>
+        Train Delay Tracker
+      </a>
+
+      <button
+        type="button"
+        class="navbar__toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="main-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="navbar__toggle-bar" aria-hidden="true"></span>
+        <span class="navbar__toggle-bar" aria-hidden="true"></span>
+        <span class="navbar__toggle-bar" aria-hidden="true"></span>
+      </button>
+
+      <nav class="navbar__nav" id="main-nav" aria-label="Main navigation">
+        <a href="#dashboard" class="navbar__link navbar__link--active" data-nav="dashboard">Dashboard</a>
+        <a href="#stations" class="navbar__link" data-nav="stations">Stations</a>
+        <a href="#reports" class="navbar__link" data-nav="reports">Reports</a>
+        <a href="#about" class="navbar__link" data-nav="about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="dashboard" class="hero" tabindex="-1">
+      <div class="container hero__inner">
+        <p class="hero__eyebrow">Real-time monitoring</p>
+        <h1 class="hero__title">Train Delay Tracker</h1>
+        <p class="hero__subtitle">
+          Monitor live train schedules, track delays across stations, and stay informed with up-to-date performance metrics.
+        </p>
+      </div>
+    </section>
+
+    <section class="search-section" aria-labelledby="search-heading">
+      <div class="container">
+        <h2 id="search-heading" class="visually-hidden">Search trains</h2>
+        <form class="search" role="search" aria-label="Search trains">
+          <label for="train-search" class="search__label">Search by train number, name, or station</label>
+          <div class="search__field">
+            <svg class="search__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="train-search"
+              class="search__input"
+              placeholder="Enter train number, name, or station..."
+              autocomplete="off"
+            >
+            <div class="search__actions">
+              <button type="button" id="search-clear" class="search__button search__button--clear" hidden>Clear</button>
+              <button type="submit" class="search__button">Search</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="stations" class="table-section" tabindex="-1" aria-labelledby="table-heading">
+      <div class="container">
+        <div class="table-header">
+          <div class="table-header__top">
+            <div>
+              <h2 id="table-heading" class="table-header__title">Recent Train Delays</h2>
+              <p class="table-header__subtitle">Live delay status across monitored routes</p>
+            </div>
+            <p class="table-header__updated">
+              <svg class="table-header__updated-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              Last Updated: <time id="last-updated" datetime="">—</time>
+            </p>
+          </div>
+        </div>
+
+        <div class="table-controls">
+          <div class="table-controls__field">
+            <label for="station-filter" class="table-controls__label">Station</label>
+            <select id="station-filter" class="table-controls__select">
+              <option value="">All Stations</option>
+            </select>
+          </div>
+          <div class="table-controls__field">
+            <label for="status-filter" class="table-controls__label">Status</label>
+            <select id="status-filter" class="table-controls__select">
+              <option value="">All Status</option>
+              <option value="ontime">On Time</option>
+              <option value="delayed">Delayed</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+          <div class="table-controls__field">
+            <label for="sort-filter" class="table-controls__label">Sort by</label>
+            <select id="sort-filter" class="table-controls__select">
+              <option value="highest">Highest Delay</option>
+              <option value="lowest">Lowest Delay</option>
+              <option value="trainNo-asc">Train Number (Ascending)</option>
+              <option value="trainNo-desc">Train Number (Descending)</option>
+              <option value="name-asc">Train Name (A-Z)</option>
+              <option value="name-desc">Train Name (Z-A)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrapper" id="table-wrapper">
+          <div class="table-loading" id="table-loading" aria-hidden="true">
+            <div class="spinner" role="status" aria-label="Loading train data">
+              <span class="visually-hidden">Loading trains...</span>
+            </div>
+          </div>
+          <table class="delay-table" aria-describedby="pagination-info">
+            <thead>
+              <tr>
+                <th scope="col">Train No.</th>
+                <th scope="col">Train Name</th>
+                <th scope="col">Station</th>
+                <th scope="col">Scheduled</th>
+                <th scope="col">Actual</th>
+                <th scope="col">Delay</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="train-table-body">
+            </tbody>
+          </table>
+        </div>
+
+        <nav class="pagination" id="pagination" aria-label="Table pagination">
+          <button type="button" id="page-prev" class="pagination__btn" disabled aria-label="Previous page">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            Previous
+          </button>
+          <p class="pagination__info" id="pagination-info" aria-live="polite">Page 1 of 1</p>
+          <button type="button" id="page-next" class="pagination__btn" disabled aria-label="Next page">
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <section id="reports" class="reports-section" tabindex="-1" aria-labelledby="reports-heading">
+      <div class="container">
+        <header class="reports-header">
+          <h2 id="reports-heading" class="reports-header__title">Performance Reports</h2>
+          <p class="reports-header__subtitle">Comprehensive delay analytics across all monitored trains and stations</p>
+        </header>
+
+        <div class="reports-stats-grid" aria-live="polite">
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--blue" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2"/>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+              </svg>
+            </div>
+            <p class="stat-card__label">Total Trains</p>
+            <p class="stat-card__value" id="stat-total">—</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--amber" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <p class="stat-card__label">Delayed Trains</p>
+            <p class="stat-card__value" id="stat-delayed">—</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--green" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <p class="stat-card__label">On Time Trains</p>
+            <p class="stat-card__value" id="stat-ontime">—</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--red" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <p class="stat-card__label">Critical Delays</p>
+            <p class="stat-card__value" id="stat-critical">—</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--cyan" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </div>
+            <p class="stat-card__label">Average Delay</p>
+            <p class="stat-card__value" id="stat-average">—</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--orange" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <p class="stat-card__label">Maximum Delay</p>
+            <p class="stat-card__value" id="stat-maximum">—</p>
+          </article>
+        </div>
+
+        <div class="reports-panels">
+          <article class="reports-panel">
+            <h3 class="reports-panel__title">Delay Distribution</h3>
+            <p class="reports-panel__desc">Breakdown of trains by delay duration</p>
+            <div class="delay-distribution" id="delay-distribution"></div>
+          </article>
+
+          <article class="reports-panel">
+            <h3 class="reports-panel__title">Status Summary</h3>
+            <p class="reports-panel__desc">Overall performance by status category</p>
+            <div class="status-summary" id="status-summary"></div>
+          </article>
+        </div>
+
+        <article class="reports-panel reports-panel--full">
+          <h3 class="reports-panel__title">Station-wise Statistics</h3>
+          <p class="reports-panel__desc">Delay metrics grouped by station</p>
+          <div class="station-stats-wrapper">
+            <table class="station-stats-table" aria-label="Station-wise delay statistics">
+              <thead>
+                <tr>
+                  <th scope="col">Station</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">On Time</th>
+                  <th scope="col">Delayed</th>
+                  <th scope="col">Critical</th>
+                  <th scope="col">Avg Delay</th>
+                  <th scope="col">Max Delay</th>
+                </tr>
+              </thead>
+              <tbody id="station-stats-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="about" class="about-section" tabindex="-1" aria-labelledby="about-heading">
+      <div class="container">
+        <header class="about-header">
+          <p class="about-header__eyebrow">About the project</p>
+          <h2 id="about-heading" class="about-header__title">Train Delay Tracker</h2>
+          <p class="about-header__subtitle">
+            A modern web dashboard for monitoring train schedules, tracking delays, and analyzing performance across stations.
+          </p>
+        </header>
+
+        <div class="about-grid">
+          <article class="about-card">
+            <div class="about-card__icon about-card__icon--blue" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+            </div>
+            <h3 class="about-card__title">Project Overview</h3>
+            <p class="about-card__text">
+              Train Delay Tracker is a full-stack web application that presents live train delay data in a clean,
+              accessible dashboard. It combines a responsive front-end interface with a lightweight Node.js server
+              to deliver real-time schedule monitoring, filtering, and analytics for passengers and operators alike.
+            </p>
+          </article>
+
+          <article class="about-card">
+            <div class="about-card__icon about-card__icon--green" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <h3 class="about-card__title">Purpose</h3>
+            <p class="about-card__text">
+              Railway delays affect millions of travelers daily. This project helps users quickly identify delayed
+              trains, compare scheduled versus actual arrival times, and understand network-wide performance trends.
+              By centralizing delay information in one place, it reduces uncertainty and supports better travel decisions.
+            </p>
+          </article>
+        </div>
+
+        <article class="about-card about-card--wide">
+          <h3 class="about-card__title">Major Features</h3>
+          <ul class="about-features">
+            <li class="about-features__item">
+              <span class="about-features__icon" aria-hidden="true">&#9679;</span>
+              <div>
+                <strong>Live Dashboard</strong>
+                <p>Search trains by number, name, or station with instant results.</p>
+              </div>
+            </li>
+            <li class="about-features__item">
+              <span class="about-features__icon" aria-hidden="true">&#9679;</span>
+              <div>
+                <strong>Advanced Filtering &amp; Sorting</strong>
+                <p>Filter by station and status; sort by delay, train number, or name.</p>
+              </div>
+            </li>
+            <li class="about-features__item">
+              <span class="about-features__icon" aria-hidden="true">&#9679;</span>
+              <div>
+                <strong>Status Indicators</strong>
+                <p>Color-coded badges for On Time, Delayed, and Critical delays.</p>
+              </div>
+            </li>
+            <li class="about-features__item">
+              <span class="about-features__icon" aria-hidden="true">&#9679;</span>
+              <div>
+                <strong>Performance Reports</strong>
+                <p>View delay distribution, status summaries, and station-wise statistics.</p>
+              </div>
+            </li>
+            <li class="about-features__item">
+              <span class="about-features__icon" aria-hidden="true">&#9679;</span>
+              <div>
+                <strong>Paginated Table</strong>
+                <p>Browse large datasets efficiently with page navigation controls.</p>
+              </div>
+            </li>
+            <li class="about-features__item">
+              <span class="about-features__icon" aria-hidden="true">&#9679;</span>
+              <div>
+                <strong>Responsive Design</strong>
+                <p>Optimized layout for desktop, tablet, and mobile devices.</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+
+        <article class="about-card about-card--wide">
+          <h3 class="about-card__title">Technologies Used</h3>
+          <div class="tech-stack">
+            <span class="tech-badge">HTML5</span>
+            <span class="tech-badge">CSS3</span>
+            <span class="tech-badge">JavaScript</span>
+            <span class="tech-badge">Node.js</span>
+            <span class="tech-badge">Express.js</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand-block">
+          <div class="footer__brand">
+            <span class="footer__logo" aria-hidden="true">&#128646;</span>
+            <span>Train Delay Tracker</span>
+          </div>
+          <p class="footer__desc">
+            Real-time train delay monitoring and performance analytics for smarter travel planning.
+          </p>
+        </div>
+        <nav class="footer__nav" aria-label="Footer navigation">
+          <a href="#dashboard" class="footer__link" data-nav="dashboard">Dashboard</a>
+          <a href="#stations" class="footer__link" data-nav="stations">Stations</a>
+          <a href="#reports" class="footer__link" data-nav="reports">Reports</a>
+          <a href="#about" class="footer__link" data-nav="about">About</a>
+        </nav>
+      </div>
+      <div class="footer__bottom">
+        <p class="footer__copy">&copy; 2026 Train Delay Tracker. All rights reserved.</p>
+        <p class="footer__tech">Built with HTML5, CSS3, JavaScript, Node.js &amp; Express.js</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "trains": [
+    {
+      "trainNo": "12301",
+      "trainName": "Rajdhani Express",
+      "station": "New Delhi",
+      "scheduled": "16:55",
+      "actual": "17:22",
+      "delayMinutes": 27
+    },
+    {
+      "trainNo": "12951",
+      "trainName": "Tejas Express",
+      "station": "Mumbai Central",
+      "scheduled": "05:50",
+      "actual": "05:50",
+      "delayMinutes": 0
+    },
+    {
+      "trainNo": "12627",
+      "trainName": "Karnataka Express",
+      "station": "Bangalore City",
+      "scheduled": "19:20",
+      "actual": "20:05",
+      "delayMinutes": 45
+    },
+    {
+      "trainNo": "12834",
+      "trainName": "Howrah Express",
+      "station": "Howrah Junction",
+      "scheduled": "23:55",
+      "actual": "00:38",
+      "delayMinutes": 43
+    },
+    {
+      "trainNo": "12431",
+      "trainName": "Rajdhani Express",
+      "station": "Thiruvananthapuram",
+      "scheduled": "11:15",
+      "actual": "11:28",
+      "delayMinutes": 13
+    },
+    {
+      "trainNo": "12259",
+      "trainName": "Sealdah Duronto",
+      "station": "Sealdah",
+      "scheduled": "20:00",
+      "actual": "22:45",
+      "delayMinutes": 165
+    },
+    {
+      "trainNo": "12009",
+      "trainName": "Shatabdi Express",
+      "station": "Ahmedabad",
+      "scheduled": "06:30",
+      "actual": "06:30",
+      "delayMinutes": 0
+    },
+    {
+      "trainNo": "12621",
+      "trainName": "Tamil Nadu Express",
+      "station": "Chennai Central",
+      "scheduled": "22:00",
+      "actual": "22:18",
+      "delayMinutes": 18
+    },
+    {
+      "trainNo": "12424",
+      "trainName": "Rajdhani Express",
+      "station": "Guwahati",
+      "scheduled": "09:45",
+      "actual": "10:32",
+      "delayMinutes": 47
+    },
+    {
+      "trainNo": "12952",
+      "trainName": "Tejas Express",
+      "station": "Goa",
+      "scheduled": "15:10",
+      "actual": "15:10",
+      "delayMinutes": 0
+    }
+  ]
+}
